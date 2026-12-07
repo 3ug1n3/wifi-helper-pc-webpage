@@ -5,88 +5,91 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>U不停歇 WiFi Helper</title>
 <meta name="description" content="Log in to UTAR school WiFi automatically. Free for Windows and Android.">
-<link rel="icon" href="logo.png">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="alternate icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <!-- Google AdSense: paste the code Google gives you here after your site is approved. -->
 <style>
-  /* Colors copied from the Android app (ui/theme/Color.kt) */
+  /* Colors and fonts copied from the Android app (ui/theme/Color.kt, Type.kt, proto/ProtoUi.kt) */
   :root {
     --periwinkle: #8197E3; --periwinkle-deep: #5E76CC; --periwinkle-soft: #9AABEA;
-    --card: #FFFFFF; --peach: #F2BFA6; --teal: #5DC1A9; --ink: #1F3A35;
+    --card: #FFFFFF; --teal: #5DC1A9; --ink: #1F3A35;
     --title: #1F3A35; --text: #22262E; --muted: #636A78; --surface: #F4F6FA;
-    --pill: #FFFFFF; --line: #D9D4CA;
+    --line: #D9D4CA;
     --dot-red: #F27C7C; --dot-yellow: #F3C56C; --dot-green: #80D08C;
+    --display: Fredoka, Nunito, "Segoe UI", system-ui, sans-serif;
+    --body: Nunito, "Segoe UI", system-ui, -apple-system, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --periwinkle: #2D3766; --periwinkle-deep: #A9B8F5; --periwinkle-soft: #3D4880;
-      --card: #1C1D24; --peach: #3A2E2A; --title: #F0F2F8; --text: #E6E8EF;
-      --muted: #9AA0AE; --surface: #0E0F14; --pill: #262832; --line: #2C2E38;
+      --card: #1C1D24; --title: #F0F2F8; --text: #E6E8EF;
+      --muted: #9AA0AE; --surface: #0E0F14; --line: #2C2E38;
     }
   }
   * { box-sizing: border-box; }
   html { background: var(--periwinkle); }
-  body { margin: 0; background: var(--surface); color: var(--text);
-         font: 16px/1.6 Roboto, "Segoe UI", system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--surface); color: var(--text); font: 16px/1.6 var(--body); }
   a { color: var(--periwinkle-deep); }
 
-  /* Top band, like the app's header */
-  .band { background: var(--periwinkle); padding: 0 16px 72px; }
+  /* Periwinkle band, like the top of every app screen */
+  .band { background: var(--periwinkle); padding: 0 20px 56px; }
   .wrap { max-width: 760px; margin: 0 auto; }
-  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 0; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.25rem; color: var(--title); }
-  .dots { display: inline-flex; gap: 6px; }
-  .dots i { width: 11px; height: 11px; border-radius: 50%; display: block; background: var(--dot-red); }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.2rem; color: var(--title); }
+  .dots { display: inline-flex; gap: 5px; }
+  .dots i { width: 8px; height: 8px; border-radius: 50%; display: block; background: var(--dot-red); }
   .dots i:nth-child(2) { background: var(--dot-yellow); }
   .dots i:nth-child(3) { background: var(--dot-green); }
-  .chip { background: var(--pill); color: var(--title); border-radius: 999px; padding: 8px 16px;
-          font-weight: 500; font-size: .9rem; letter-spacing: .04em; text-decoration: none; white-space: nowrap; }
+  .brand .dots i { width: 9px; height: 9px; }
+  .tag { background: var(--card); color: var(--title); border-radius: 999px; padding: 5px 12px;
+         font: 500 .75rem/1.4 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .05em; text-transform: uppercase; }
 
-  .hero { text-align: center; padding: 24px 0 8px; }
-  .halo { width: 168px; height: 168px; margin: 0 auto; border-radius: 50%; background: var(--periwinkle-soft);
+  /* Hero, like the app's start-up screen: logo in a soft circle + wordmark */
+  .hero { text-align: center; padding: 16px 0 0; }
+  .halo { width: 150px; height: 150px; margin: 0 auto; border-radius: 50%; background: var(--periwinkle-soft);
           display: grid; place-items: center; }
-  .halo span { width: 128px; height: 128px; border-radius: 50%; background: var(--teal); display: grid; place-items: center; }
-  .halo svg { width: 64px; height: 64px; }
-  h1 { color: var(--title); font-size: 2.6rem; line-height: 1.15; font-weight: 900; margin: 24px 0 12px; }
-  .lead { color: var(--title); font-weight: 500; font-size: 1.15rem; max-width: 520px; margin: 0 auto 20px; }
-  .ig { display: inline-block; background: var(--pill); color: var(--title); border-radius: 999px;
-        padding: 10px 20px; font-weight: 500; font-size: .95rem; margin: 0; }
-  .ig a { font-weight: 700; text-decoration: none; }
+  .halo img { width: 96px; height: 96px; }
+  h1 { font-family: var(--display); color: var(--title); font-size: 2.6rem; line-height: 1.1; font-weight: 700; margin: 20px 0 10px; }
+  h1 span { font-weight: 500; }
+  .lead { color: var(--title); font-weight: 600; font-size: 1.1rem; max-width: 500px; margin: 0 auto 18px; }
+  .pill { display: inline-block; background: var(--card); color: var(--title); border-radius: 999px;
+          padding: 8px 18px; font-weight: 700; font-size: .95rem; margin: 0; }
+  .pill a { font-weight: 800; text-decoration: none; }
 
-  /* Rounded sheet that slides over the band */
-  .sheet { background: var(--surface); border-radius: 32px 32px 0 0; margin-top: -40px; padding: 32px 16px 8px; position: relative; }
+  /* Sheet that overlaps the band, rounded top corners */
+  .sheet { background: var(--surface); border-radius: 20px 20px 0 0; margin-top: -22px; padding: 24px 16px 8px; position: relative; }
 
-  /* "Window" cards: blue bar with dots, peach edge underneath */
-  .win { background: var(--card); border-radius: 24px; overflow: hidden; box-shadow: 0 8px 0 var(--peach); margin-bottom: 28px; }
-  .win-bar { background: var(--periwinkle); height: 34px; display: flex; align-items: center; padding: 0 20px; }
-  .win-body { padding: 20px 22px 24px; }
-  .downloads { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 20px; }
-  .win h2 { margin: 0 0 4px; font-size: 1.35rem; color: var(--title); }
-  .win p { margin: 0 0 18px; color: var(--muted); }
-  .btn { display: block; text-align: center; background: var(--teal); color: var(--ink); text-decoration: none;
-         font-weight: 700; font-size: 1.05rem; padding: 14px 16px; border-radius: 999px; }
-  .btn:hover { filter: brightness(1.06); }
-  .btn.alt { background: var(--periwinkle-soft); color: var(--title); }
+  /* Window card: periwinkle bar with dots, white body */
+  .win { background: var(--card); border-radius: 22px; overflow: hidden; margin-bottom: 16px; }
+  .win-bar { background: var(--periwinkle); padding: 10px 16px; display: flex; }
+  .win-body { padding: 18px 18px 20px; }
+  .downloads { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 16px; }
+  .win h2 { font-family: var(--display); font-weight: 600; margin: 0 0 2px; font-size: 1.35rem; color: var(--title); }
+  .win p { margin: 0 0 16px; color: var(--muted); font-size: .95rem; }
+  .btn { display: flex; align-items: center; justify-content: center; min-height: 48px; background: var(--teal);
+         color: var(--ink); text-decoration: none; font-weight: 800; font-size: .95rem; padding: 12px 20px;
+         border-radius: 999px; transition: transform .15s, opacity .15s; }
+  .btn:active { transform: scale(.97); opacity: .78; }
+  .btn.ghost { background: none; border: 2px solid var(--periwinkle-soft); color: var(--periwinkle-deep); }
 
-  h3 { color: var(--title); font-size: 1.4rem; margin: 12px 4px 14px; }
-  .card { background: var(--card); border-radius: 24px; box-shadow: 0 8px 0 var(--peach);
-          padding: 20px 22px; margin-bottom: 28px; }
+  /* Section title + plain card with a thin outline */
+  h3 { color: var(--title); font-size: 1.15rem; font-weight: 800; margin: 20px 2px 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; margin-bottom: 16px; }
   .card ul, .card ol { margin: 0; padding-left: 22px; }
-  .card li { margin-bottom: 8px; }
+  .card li { margin-bottom: 6px; }
   .card li:last-child { margin-bottom: 0; }
   .card p { margin: 0; }
-  strong { color: var(--title); }
+  strong { color: var(--title); font-weight: 800; }
 
-  footer { max-width: 760px; margin: 0 auto; padding: 8px 20px 48px; color: var(--muted); font-size: .85rem; text-align: center; }
+  footer { max-width: 760px; margin: 0 auto; padding: 16px 20px 48px; color: var(--muted); font-size: .82rem; text-align: center; }
 
   @media (max-width: 480px) {
-    h1 { font-size: 2.1rem; }
-    .halo { width: 140px; height: 140px; }
-    .halo span { width: 106px; height: 106px; }
-    .halo svg { width: 54px; height: 54px; }
-    .brand { font-size: 1.1rem; }
+    h1 { font-size: 2.2rem; }
+    .halo { width: 128px; height: 128px; }
+    .halo img { width: 80px; height: 80px; }
   }
 </style>
 </head>
@@ -95,15 +98,13 @@
   <div class="wrap">
     <div class="topbar">
       <div class="brand"><span class="dots"><i></i><i></i><i></i></span>WiFi Helper</div>
-      <span class="chip">UTARWIFI</span>
+      <span class="tag">utarwifi</span>
     </div>
     <header class="hero">
-      <div class="halo"><span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#1F3A35" stroke-width="2.6" stroke-linecap="round" d="M3.5 9.5a12 12 0 0 1 17 0M7 13a7 7 0 0 1 10 0"/><circle cx="12" cy="17" r="1.9" fill="#1F3A35"/></svg>
-      </span></div>
-      <h1>U不停歇<br>WiFi Helper</h1>
+      <div class="halo"><img src="logo.svg" alt="U不停歇 WiFi Helper logo"></div>
+      <h1>U不停歇<br>WiFi <span>Helper</span></h1>
       <p class="lead">Stop typing your login every time. This app signs you in to UTAR WiFi for you, automatically.</p>
-      <p class="ig">For more details, updates or help, follow us on Instagram:
+      <p class="pill">For more details, updates or help, follow us on Instagram:
         <a href="https://www.instagram.com/utakrehat/" target="_blank" rel="noopener">@utakrehat</a></p>
     </header>
   </div>
@@ -125,7 +126,7 @@
         <div class="win-body">
           <h2>Android</h2>
           <p>For phones and tablets. Free on Google Play.</p>
-          <a class="btn alt" href="https://play.google.com/store/apps/details?id=com.student.wifihelper">Get it on Google Play</a>
+          <a class="btn" href="https://play.google.com/store/apps/details?id=com.student.wifihelper">Get it on Google Play</a>
         </div>
       </div>
     </div>
