@@ -37,6 +37,7 @@
   <h1>A UTAR Confession was shared with you</h1>
   <p>Open it in the WiFi Helper app.</p>
   <a class="btn open" id="open" href="#">Open in WiFi Helper</a>
+  <a class="btn get" id="web" href="confess.html">Read it on the website</a>
   <a class="btn get" href="https://play.google.com/store/apps/details?id=com.student.wifihelper">Get the app</a>
 </div>
 <script>
@@ -44,6 +45,7 @@
   var id = new URLSearchParams(location.search).get("id") || "";
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) id = "";
   var play = "https://play.google.com/store/apps/details?id=com.student.wifihelper";
+  if (id) document.getElementById("web").href = "confess.html?id=" + encodeURIComponent(id);
   document.getElementById("open").href = id
     ? "intent://confession/" + id + "#Intent;scheme=wifihelper;package=com.student.wifihelper;S.browser_fallback_url=" + encodeURIComponent(play) + ";end"
     : play;

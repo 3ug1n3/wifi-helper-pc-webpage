@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Confess · U不停歇 WiFi Helper</title>
+<meta name="description" content="UTAR Confessions: read, reply and post anonymously. Same feed as the WiFi Helper app.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="alternate icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  /* Same colors as the app (ui/theme/Color.kt) */
+  :root {
+    --periwinkle: #8197E3; --periwinkle-deep: #5E76CC; --periwinkle-soft: #9AABEA;
+    --card: #FFFFFF; --teal: #5DC1A9; --ink: #1F3A35; --title: #1F3A35; --text: #22262E;
+    --muted: #636A78; --surface: #F4F6FA; --field: #FFFFFF; --line: #D9D4CA; --grab: #B9B3A8;
+    --problem: #C24C4C; --shimmer: #E9ECF3;
+    --dot-red: #F27C7C; --dot-yellow: #F3C56C; --dot-green: #80D08C;
+    --body: Nunito, "Segoe UI", system-ui, -apple-system, sans-serif;
+    --display: Fredoka, Nunito, "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --periwinkle: #2D3766; --periwinkle-deep: #A9B8F5; --periwinkle-soft: #3D4880;
+      --card: #1C1D24; --title: #F0F2F8; --text: #E6E8EF; --muted: #9AA0AE; --surface: #0E0F14;
+      --field: #262832; --line: #2C2E38; --grab: #4A4E5C; --problem: #FF8A80; --shimmer: #23252E;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { background: var(--periwinkle); }
+  body { margin: 0; background: var(--surface); color: var(--text); font: 15px/1.6 var(--body); }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  svg.i { width: 20px; height: 20px; fill: currentColor; display: block; flex: none; }
+
+  /* Band */
+  .band { background: var(--periwinkle); padding: 0 20px 40px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 0 6px; }
+  .back { background: var(--card); color: var(--title); border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: .9rem; text-decoration: none; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--title); }
+  .dots { display: inline-flex; gap: 5px; }
+  .dots i { width: 8px; height: 8px; border-radius: 50%; display: block; background: var(--dot-red); }
+  .dots i:nth-child(2) { background: var(--dot-yellow); }
+  .dots i:nth-child(3) { background: var(--dot-green); }
+  .band h1 { font-size: 1.75rem; font-weight: 800; color: var(--title); margin: 10px 0 8px; line-height: 1.2; }
+  .band .pill { display: inline-block; background: var(--card); color: var(--title); border-radius: 999px; padding: 6px 14px; font-weight: 700; }
+
+  /* Sheet */
+  .sheet { background: var(--surface); border-radius: 20px 20px 0 0; margin-top: -22px; padding: 14px 0 110px; position: relative; min-height: 70vh; }
+  .search { display: flex; align-items: center; gap: 8px; height: 44px; margin: 0 16px; padding: 0 6px 0 14px;
+            background: var(--field); border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
+  .search input { flex: 1; border: 0; outline: 0; background: none; color: var(--title); min-width: 0; }
+  .search input::placeholder { color: var(--muted); }
+  .iconbtn { background: none; border: 0; padding: 0; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
+  .iconbtn:hover { background: color-mix(in srgb, var(--muted) 12%, transparent); }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px 6px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: .93rem; white-space: nowrap;
+          background: var(--field); border: 2px solid var(--line); color: var(--title); transition: transform .12s; }
+  .chip.on { background: var(--teal); border-color: var(--teal); color: var(--ink); }
+  .chip:active, .btn:active, .tile:active { transform: scale(.94); }
+  .chips.open { animation: grow .22s ease-out; }
+  @keyframes grow { from { opacity: 0; transform: translateX(-12px); } }
+
+  /* Feed */
+  .feed { display: flex; flex-direction: column; gap: 12px; padding: 8px 16px 0; }
+  .win { background: var(--card); border-radius: 22px; overflow: hidden; }
+  .win-bar { background: var(--periwinkle); padding: 9px 16px; display: flex; }
+  .post { cursor: pointer; }
+  .post-body { padding: 16px; }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .num { color: var(--periwinkle-deep); font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .time { color: var(--muted); font-size: 12px; }
+  .tag { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 4px 11px 4px 6px; flex: none;
+         font-weight: 800; font-size: 11px; color: #1F3A35; white-space: nowrap; }
+  .tag svg { width: 16px; height: 16px; }
+  .text { margin-top: 12px; font-size: 14px; line-height: 20px; color: var(--text); white-space: pre-wrap; word-wrap: break-word; }
+  .photo { position: relative; margin-top: 10px; height: 200px; border-radius: 14px; overflow: hidden;
+           border: 1px solid color-mix(in srgb, var(--periwinkle-deep) 25%, transparent); background: var(--shimmer); }
+  .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo span { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,.5); color: #fff; border-radius: 999px; padding: 4px 8px; font-size: 10px; font-weight: 700; }
+  .poll { margin-top: 12px; padding: 12px; border-radius: 14px; cursor: default;
+          background: color-mix(in srgb, var(--periwinkle-soft) 22%, transparent); border: 1px solid color-mix(in srgb, var(--periwinkle-deep) 30%, transparent); }
+  .poll b { color: var(--periwinkle-deep); font-size: 13px; }
+  .opt { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 4px 6px; margin-top: 4px; border-radius: 8px; }
+  .opt:hover { background: color-mix(in srgb, var(--periwinkle-soft) 25%, transparent); }
+  .opt .row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; }
+  .opt.me .row span:first-child { color: var(--periwinkle-deep); font-weight: 800; }
+  .opt .row span:last-child { color: var(--muted); font-size: 11px; }
+  .bar { height: 6px; border-radius: 3px; background: var(--shimmer); margin-top: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #16A34A; border-radius: 3px; transition: width .4s cubic-bezier(.3,1.4,.6,1); }
+  .opt.me .bar i { background: var(--periwinkle-deep); }
+  .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+  .foot > div { display: flex; align-items: center; }
+  .foot .count { font-size: 13px; font-weight: 600; color: var(--muted); margin-right: 16px; min-width: 10px; }
+  .liked, .liked + .count { color: var(--periwinkle-deep) !important; }
+  .liked svg { animation: pop .35s cubic-bezier(.3,1.8,.5,1); }
+  @keyframes pop { 50% { transform: scale(1.35); } }
+  .saved { color: var(--periwinkle-deep) !important; }
+
+  .skel .post-body > div { background: var(--shimmer); border-radius: 6px; animation: shim 1.2s infinite ease-in-out; }
+  @keyframes shim { 50% { opacity: .45; } }
+  .empty { text-align: center; padding: 40px 24px; }
+  .empty .circ { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 16px; display: grid; place-items: center;
+                 background: color-mix(in srgb, var(--periwinkle-soft) 50%, transparent); color: var(--periwinkle-deep); }
+  .empty .circ svg { width: 36px; height: 36px; }
+  .empty b { display: block; color: var(--title); font-size: 16px; }
+  .empty p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+
+  /* Post button (FAB) */
+  .fab { position: fixed; right: max(16px, calc(50vw - 304px)); bottom: max(20px, env(safe-area-inset-bottom)); z-index: 20;
+         display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 22px 0 18px; border: 0; border-radius: 999px;
+         background: var(--teal); color: var(--ink); font-weight: 700; font-size: 14px;
+         box-shadow: 0 6px 18px rgba(31,58,53,.25); transition: padding .2s, width .2s; }
+  .fab.small { padding: 0 16px; }
+  .fab.small span { display: none; }
+
+  /* Bottom sheets (comments + new post) */
+  .scrim { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.4); display: flex; align-items: flex-end; justify-content: center; animation: fade .2s; }
+  @keyframes fade { from { opacity: 0; } }
+  .panel { background: var(--surface); width: 100%; max-width: 640px; max-height: 92vh; border-radius: 20px 20px 0 0;
+           display: flex; flex-direction: column; animation: up .32s cubic-bezier(.2,.9,.3,1); }
+  @keyframes up { from { transform: translateY(100%); } }
+  .grab { width: 40px; height: 5px; border-radius: 9px; background: var(--grab); margin: 10px auto 4px; flex: none; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 12px 8px 20px; flex: none; }
+  .panel-head h2 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 1.25rem; color: var(--title); }
+  .panel-scroll { overflow-y: auto; padding: 0 16px 16px; flex: 1; }
+  .replies-title { font-weight: 800; color: var(--title); margin: 18px 4px 8px; }
+  .reply { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px; margin-bottom: 8px; }
+  .reply .who { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--periwinkle-deep); }
+  .reply .who span { color: var(--muted); font-weight: 600; }
+  .reply p { margin: 4px 0 0; font-size: 14px; white-space: pre-wrap; word-wrap: break-word; }
+  .compose { display: flex; gap: 8px; align-items: center; padding: 10px 16px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--card); flex: none; }
+  .compose input { flex: 1; height: 44px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); padding: 0 16px; outline: 0; min-width: 0; }
+  .compose input:focus, .field:focus { border-color: var(--periwinkle-deep); }
+  .send { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--teal); color: var(--ink); display: grid; place-items: center; flex: none; }
+
+  .label { font-weight: 800; color: var(--title); margin: 4px 0 8px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px; border-radius: 16px;
+          background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-weight: 600; font-size: 13px; transition: transform .12s; }
+  .tile.on { background: var(--card); border: 2px solid var(--periwinkle-deep); color: var(--title); font-weight: 800; }
+  .ctile { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; }
+  .ctile svg { width: 24px; height: 24px; }
+  .field { width: 100%; border: 1px solid var(--line); background: var(--field); border-radius: 16px; padding: 12px 14px; outline: 0; color: var(--text); }
+  textarea.field { min-height: 130px; resize: vertical; }
+  .counter { text-align: right; font-size: 12px; color: var(--muted); margin: 4px 4px 12px; }
+  .counter.max { color: var(--problem); }
+  .row2 { display: flex; gap: 8px; flex-wrap: wrap; }
+  .soft { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 8px 14px; font-weight: 800; font-size: 14px;
+          background: none; border: 2px solid var(--periwinkle-soft); color: var(--periwinkle-deep); }
+  .soft.on { background: var(--periwinkle-soft); color: var(--title); }
+  .preview { position: relative; margin-top: 12px; border-radius: 14px; overflow: hidden; max-height: 220px; }
+  .preview img { width: 100%; max-height: 220px; object-fit: cover; display: block; }
+  .preview button { position: absolute; top: 8px; right: 8px; }
+  .pollbox { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .note { color: var(--muted); font-size: 13px; text-align: center; margin: 16px 0 10px; }
+  .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; border: 0; border-radius: 999px;
+         background: var(--teal); color: var(--ink); font-weight: 800; font-size: 15px; transition: transform .12s, opacity .12s; }
+  .btn:disabled { opacity: .6; }
+  .btn.ghost { background: none; border: 2px solid var(--periwinkle-soft); color: var(--periwinkle-deep); }
+
+  .dialog { background: var(--card); border-radius: 22px; width: calc(100% - 32px); max-width: 420px; margin: auto; overflow: hidden; animation: zoom .2s; }
+  @keyframes zoom { from { transform: scale(.92); opacity: 0; } }
+  .scrim.center { align-items: center; }
+  .dialog .in { padding: 18px; }
+  .dialog h2 { margin: 0 0 6px; font-family: var(--display); font-weight: 600; color: var(--title); font-size: 1.2rem; }
+  .dialog p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+  .dialog .row2 { margin-top: 12px; flex-wrap: nowrap; }
+
+  .zoom { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.9); display: grid; place-items: center; animation: fade .2s; cursor: zoom-out; }
+  .zoom img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+  .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 80; max-width: calc(100% - 32px);
+           background: #22262E; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600;
+           box-shadow: 0 6px 20px rgba(0,0,0,.25); animation: fade .2s; text-align: center; }
+  .burst { position: fixed; pointer-events: none; z-index: 70; font-size: 64px; color: var(--periwinkle-deep); animation: burst .7s ease-out forwards; }
+  .burst svg { width: 72px; height: 72px; }
+  @keyframes burst { 0% { transform: translate(-50%,-50%) scale(.3); opacity: 0; } 30% { transform: translate(-50%,-50%) scale(1.1); opacity: 1; } 100% { transform: translate(-50%,-90%) scale(1); opacity: 0; } }
+  footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 24px 20px 0; }
+</style>
+</head>
+<body>
+<div class="band">
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back" href="./">‹ Home</a>
+      <div class="brand"><span class="dots"><i></i><i></i><i></i></span>WiFi Helper</div>
+    </div>
+    <h1>Confess</h1>
+    <span class="pill">Anonymous. No names shown.</span>
+  </div>
+</div>
+
+<main class="sheet">
+  <div class="wrap">
+    <label class="search">
+      <svg class="i" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <input id="q" type="search" placeholder="Search or #1024" autocomplete="off" aria-label="Search confessions">
+      <button class="iconbtn" id="clear" hidden aria-label="Clear"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    </label>
+    <div class="chips" id="chips"></div>
+    <div class="feed" id="feed"></div>
+    <footer>Same feed as the WiFi Helper app. New posts appear after an admin checks them.<br>Independent student project, not run by UTAR.</footer>
+  </div>
+</main>
+
+<button class="fab" id="fab" aria-label="Post Confession">
+  <svg class="i" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+  <span>Post Confession</span>
+</button>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, query, orderBy, limit, onSnapshot, getDocs, setDoc, updateDoc, increment, runTransaction }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+// Same Firebase project as the app (this key is public; it ships inside the app too).
+const app = initializeApp({
+  apiKey: "AIzaSyCiPwyWOeDkquPPKFuK5K13NFQ7klLxscg",
+  authDomain: "utarconfession-38b6b.firebaseapp.com",
+  projectId: "utarconfession-38b6b",
+  storageBucket: "utarconfession-38b6b.firebasestorage.app"
+});
+const auth = getAuth(app), db = getFirestore(app), storage = getStorage(app);
+async function signedIn() { if (!auth.currentUser) await signInAnonymously(auth); }
+
+/* ---------- small helpers ---------- */
+const $ = s => document.querySelector(s);
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "html") el.innerHTML = v;   // only ever used with our own SVG strings
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(kid));
+  return el;
+}
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+function toast(msg) {
+  document.querySelectorAll(".toast").forEach(t => t.remove());
+  const t = h("div", { class: "toast", role: "status" }, msg);
+  document.body.append(t); setTimeout(() => t.remove(), 2600);
+}
+function ago(ts) {
+  const s = Math.max(0, (Date.now() - ts) / 1000);
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.floor(s / 60) + "m ago";
+  if (s < 86400) return Math.floor(s / 3600) + "h ago";
+  if (s < 86400 * 30) return Math.floor(s / 86400) + "d ago";
+  return new Date(ts).toLocaleDateString();
+}
+const uuid = () => crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
+const safeImg = u => typeof u === "string" && (/^https:\/\//.test(u) || /^data:image\/(png|jpe?g|gif|webp);base64,/.test(u)) ? u : null;
+
+/* ---------- icons (Material outline + Phosphor duotone, same as the app) ---------- */
+const svg = (d, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const I = {
+  heart: svg("M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"),
+  heartOn: svg("M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"),
+  chat: svg("M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"),
+  save: svg("M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15-5-2.18L7 18V5h10v13z"),
+  saveOn: svg("M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"),
+  share: svg("M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0 0 21 5c0-1.66-1.34-3-3-3s-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81A2.99 2.99 0 0 0 3 12c0 1.66 1.34 3 3 3 .79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08zM18 4a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM6 13a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm12 7.02a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"),
+  copy: svg("M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"),
+  flag: svg("M14 6l-1-2H5v17h2v-7h5l1 2h7V6h-6zm4 8h-4l-1-2H7V6h5l1 2h5v6z"),
+  close: svg("M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"),
+  send: svg("M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"),
+  photo: svg("M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"),
+  poll: svg("M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z")
+};
+const duo = (back, front) => `<svg viewBox="0 0 256 256"><path fill="#FDF0DC" d="${back}"/><path fill="#1F3A35" d="${front}"/></svg>`;
+const CAT = {
+  ALL: { name: "All", tile: "#8197E3", icon: duo("M112,56v48a8,8,0,0,1-8,8H56a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8h48A8,8,0,0,1,112,56Zm88-8H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V56A8,8,0,0,0,200,48Zm-96,96H56a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,104,144Zm96,0H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,200,144Z", "M200,136H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48ZM104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Z") },
+  SAVED: { name: "Saved", tile: "#8197E3", icon: duo("M192,48V224l-64-40L64,224V48a8,8,0,0,1,8-8H184A8,8,0,0,1,192,48Z", "M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Zm0,177.57-51.77-32.35a8,8,0,0,0-8.48,0L72,209.57V48H184Z") },
+  QA: { name: "Q&A", tile: "#8197E3", icon: duo("M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z", "M140,180a12,12,0,1,1-12-12A12,12,0,0,1,140,180ZM128,72c-22.06,0-40,16.15-40,36v4a8,8,0,0,0,16,0v-4c0-11,10.77-20,24-20s24,9,24,20-10.77,20-24,20a8,8,0,0,0-8,8v8a8,8,0,0,0,16,0v-.72c18.24-3.35,32-17.9,32-35.28C168,88.15,150.06,72,128,72Zm104,56A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"),
+        hint: "Ask anything. Others will answer in the comments." },
+  LOST_FOUND: { name: "Lost & Found", tile: "#5DC1A9", icon: duo("M192,112a80,80,0,1,1-80-80A80,80,0,0,1,192,112Z", "M229.66,218.34,179.6,168.28a88.21,88.21,0,1,0-11.32,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"),
+        hint: "What did you lose or find? Where and when?" },
+  GENERAL: { name: "General", tile: "#8197E3", icon: duo("M224,128A96,96,0,0,1,79.93,211.11h0L42.54,223.58a8,8,0,0,1-10.12-10.12l12.47-37.39h0A96,96,0,1,1,224,128Z", "M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-4-1.08,7.85,7.85,0,0,0-2.53.42L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Zm12-88a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm-44,0a12,12,0,1,1-12-12A12,12,0,0,1,96,128Zm88,0a12,12,0,1,1-12-12A12,12,0,0,1,184,128Z"),
+        hint: "Say what's on your mind. Nobody will know it's you." }
+};
+const CAT_ORDER = ["ALL", "SAVED", "QA", "LOST_FOUND", "GENERAL"];
+const POSTABLE = ["QA", "LOST_FOUND", "GENERAL"];
+const fromStored = n => n === "QA" || n === "STUDY" ? "QA" : n === "LOST_FOUND" ? "LOST_FOUND" : "GENERAL";
+const SORTS = { LATEST: "🕒 Latest", TOP_LIKED: "🔥 Top Liked" };
+const tagEl = key => h("span", { class: "tag", style: `background:${CAT[key].tile}`, html: CAT[key].icon }, CAT[key].name);
+const tileEl = (key, size = 36) => h("span", { class: "ctile", style: `background:${CAT[key].tile};width:${size}px;height:${size}px;border-radius:${size * .3}px`, html: CAT[key].icon });
+
+/* Same bad-word check as the app (ConfessionViewModel.containsProfanity). */
+const BLOCKED = ["fuck","bitch","bastard","idiot","stupid","lanjiao","ccb","pukimak","sohai","pokkai","puki","babi","kaninna","傻逼","草泥马","操你","幹你","屌","笨蛋","咸湿","二货","賤人"];
+function rude(text) {
+  const lower = text.toLowerCase();
+  const words = lower.split(/[^a-z0-9]+/).filter(Boolean), chunks = []; let run = "";
+  for (const w of words) { chunks.push(w); if (w.length <= 4) run += w; else { chunks.push(run); run = ""; } }
+  chunks.push(run);
+  const cjk = lower.replace(/[^一-龥]/g, "");
+  return BLOCKED.some(b => lower.includes(b) || cjk.includes(b) || chunks.some(c => c.includes(b)));
+}
+
+/* ---------- state ---------- */
+const S = {
+  all: null, cat: "ALL", sort: "LATEST", q: "", open: null,
+  liked: new Set(store.get("cf_liked", [])), saved: new Set(store.get("cf_saved", [])),
+  seen: new Set(store.get("cf_seen", [])), votes: store.get("cf_votes", {}),
+  voter: store.get("cf_voter", null), detail: null
+};
+if (!S.voter) { S.voter = "web-" + uuid(); store.set("cf_voter", S.voter); }
+
+onSnapshot(query(collection(db, "confessions"), orderBy("timestamp", "desc")), snap => {
+  S.all = snap.docs.map(d => {
+    const x = d.data();
+    if ((x.status || "APPROVED") !== "APPROVED" || (x.reportCount || 0) >= 5) return null;
+    const id = x.id || d.id;
+    let poll = null;
+    if (x.poll && Array.isArray(x.poll.options)) {
+      const fromCloud = x.poll.votedUsers ? x.poll.votedUsers[S.voter] : undefined;
+      poll = { question: x.poll.question || "", options: x.poll.options, counts: (x.poll.voteCounts || []).map(Number),
+               mine: fromCloud ?? S.votes[id] ?? null };
+    }
+    return { id, num: x.confessionNumber || 1000, content: x.content || "", cat: fromStored(x.category),
+             ts: x.timestamp || Date.now(), likes: x.likesCount || 0, comments: x.commentsCount || 0,
+             img: safeImg(x.imageUrl), poll };
+  }).filter(Boolean);
+  render();
+  openLinked();
+}, () => { S.all = S.all || []; render(); toast("Couldn't load confessions. Check your internet."); });
+
+function visible() {
+  const q = S.q.trim().toLowerCase();
+  let list = (S.all || []).filter(c =>
+    (S.cat === "ALL" || (S.cat === "SAVED" ? S.saved.has(c.id) : c.cat === S.cat)) &&
+    (!q || c.content.toLowerCase().includes(q) || ("#" + c.num).includes(q) || CAT[c.cat].name.toLowerCase().includes(q)));
+  return S.sort === "TOP_LIKED" ? list.sort((a, b) => b.likes - a.likes) : list.sort((a, b) => b.ts - a.ts);
+}
+function counts() {
+  const unread = (S.all || []).filter(c => !S.seen.has(c.id)), out = {};
+  for (const k of CAT_ORDER) out[k] = k === "ALL" ? unread.length : k === "SAVED" ? (S.all || []).filter(c => S.saved.has(c.id)).length : unread.filter(c => c.cat === k).length;
+  return out;
+}
+const chipLabel = (k, n) => CAT[k].name + (n[k] > 0 ? (k === "SAVED" ? " " + n[k] : ` · ${n[k]} new`) : "");
+
+/* ---------- render ---------- */
+function renderChips() {
+  const box = $("#chips"), n = counts(); box.replaceChildren(); box.classList.toggle("open", !!S.open);
+  const chip = (label, on, fn) => box.append(h("button", { class: "chip" + (on ? " on" : ""), onclick: fn }, label));
+  if (S.open === "tag") CAT_ORDER.forEach(k => chip(chipLabel(k, n), S.cat === k, () => { S.cat = k; S.open = null; render(); }));
+  else if (S.open === "sort") Object.keys(SORTS).forEach(k => chip(SORTS[k], S.sort === k, () => { S.sort = k; S.open = null; render(); }));
+  else { chip(chipLabel(S.cat, n) + "  ▾", true, () => { S.open = "tag"; renderChips(); });
+         chip(SORTS[S.sort] + "  ▾", false, () => { S.open = "sort"; renderChips(); }); }
+}
+
+const seenObs = new IntersectionObserver(es => {
+  let changed = false;
+  for (const e of es) if (e.isIntersecting) { const id = e.target.dataset.id; if (!S.seen.has(id)) { S.seen.add(id); changed = true; } seenObs.unobserve(e.target); }
+  if (changed) { store.set("cf_seen", [...S.seen]); if (!S.open) renderChips(); }
+}, { threshold: .6 });
+
+function render() {
+  renderChips();
+  const feed = $("#feed"); feed.replaceChildren();
+  if (S.all === null) {
+    for (let i = 0; i < 3; i++) feed.append(h("div", { class: "win skel" }, h("div", { class: "win-bar", html: '<span class="dots"><i></i><i></i><i></i></span>' }),
+      h("div", { class: "post-body" }, h("div", { style: "width:120px;height:16px" }), h("div", { style: "width:90%;height:14px;margin-top:14px" }), h("div", { style: "width:60%;height:14px;margin-top:8px" }))));
+    return;
+  }
+  const list = visible();
+  if (!list.length) {
+    feed.append(h("div", { class: "empty" }, h("div", { class: "circ", html: I.chat }),
+      h("b", {}, S.cat === "SAVED" ? "No Saved Confessions" : "No Confessions Found"),
+      h("p", {}, S.cat === "SAVED" ? "Tap the bookmark icon on any confession to save it here!" : S.q.trim() ? `No results matching '${S.q.trim()}'` : "Be the first UTAR student to post a confession in this category!")));
+    return;
+  }
+  for (const c of list) { const el = card(c, false); feed.append(el); if (!S.seen.has(c.id)) seenObs.observe(el); }
+}
+
+function card(c, inSheet) {
+  const likeBtn = h("button", { class: "iconbtn" + (S.liked.has(c.id) ? " liked" : ""), "aria-label": "Like", html: S.liked.has(c.id) ? I.heartOn : I.heart,
+                               onclick: e => { e.stopPropagation(); toggleLike(c); } });
+  const body = h("div", { class: "post-body" },
+    h("div", { class: "head" },
+      h("div", { style: "min-width:0" }, h("div", { class: "num" }, `#UTARConfession #${c.num}`), h("div", { class: "time" }, ago(c.ts))),
+      tagEl(c.cat)),
+    h("div", { class: "text" }, c.content),
+    c.img && h("div", { class: "photo", onclick: e => { e.stopPropagation(); zoom(c.img); } },
+      h("img", { src: c.img, alt: "Confession photo", loading: "lazy" }), h("span", {}, "🔍 Tap to enlarge")),
+    c.poll && pollEl(c),
+    h("div", { class: "foot" },
+      h("div", {}, likeBtn, h("span", { class: "count" }, String(c.likes)),
+        h("button", { class: "iconbtn", "aria-label": "Comments", html: I.chat, onclick: e => { e.stopPropagation(); openDetail(c.id); } }),
+        h("span", { class: "count" }, String(c.comments))),
+      h("div", {},
+        h("button", { class: "iconbtn" + (S.saved.has(c.id) ? " saved" : ""), "aria-label": "Save", html: S.saved.has(c.id) ? I.saveOn : I.save, onclick: e => { e.stopPropagation(); toggleSave(c); } }),
+        h("button", { class: "iconbtn", "aria-label": "Share", html: I.share, onclick: e => { e.stopPropagation(); share(c); } }),
+        h("button", { class: "iconbtn", "aria-label": "Copy text", html: I.copy, onclick: e => { e.stopPropagation(); copy(c.content, "Confession copied!"); } }),
+        h("button", { class: "iconbtn", "aria-label": "Report", html: I.flag, onclick: e => { e.stopPropagation(); report(c); } }))));
+  const el = h("article", { class: "win" + (inSheet ? "" : " post"), "data-id": c.id },
+    h("div", { class: "win-bar", html: '<span class="dots"><i></i><i></i><i></i></span>' }), body);
+  if (!inSheet) {
+    let tapTimer = null;
+    el.addEventListener("click", e => {             // tap = open comments, double-tap = like (like the app)
+      if (tapTimer) { clearTimeout(tapTimer); tapTimer = null; if (!S.liked.has(c.id)) { toggleLike(c); burst(e.clientX, e.clientY); } return; }
+      tapTimer = setTimeout(() => { tapTimer = null; openDetail(c.id); }, 260);
+    });
+  }
+  return el;
+}
+
+function pollEl(c) {
+  const p = c.poll, total = Math.max(1, p.counts.reduce((a, b) => a + b, 0));
+  return h("div", { class: "poll", onclick: e => e.stopPropagation() }, h("b", {}, "📊 " + p.question),
+    p.options.map((o, i) => { const v = p.counts[i] || 0, pct = Math.floor(v / total * 100), me = p.mine === i;
+      return h("button", { class: "opt" + (me ? " me" : ""), onclick: () => vote(c, i) },
+        h("div", { class: "row" }, h("span", {}, (me ? "✓ " : "") + o), h("span", {}, `${pct}% (${v})`)),
+        h("div", { class: "bar" }, h("i", { style: `width:${pct}%` }))); }));
+}
+
+/* ---------- actions (same database writes as the app) ---------- */
+async function toggleLike(c) {
+  const was = S.liked.has(c.id);
+  was ? S.liked.delete(c.id) : S.liked.add(c.id); store.set("cf_liked", [...S.liked]);
+  c.likes += was ? -1 : 1; refresh();
+  try { await signedIn(); await updateDoc(doc(db, "confessions", c.id), { likesCount: increment(was ? -1 : 1) }); }
+  catch { was ? S.liked.add(c.id) : S.liked.delete(c.id); store.set("cf_liked", [...S.liked]); c.likes += was ? 1 : -1; refresh(); toast("Couldn't like that. Try again."); }
+}
+function toggleSave(c) {
+  S.saved.has(c.id) ? S.saved.delete(c.id) : S.saved.add(c.id);
+  store.set("cf_saved", [...S.saved]); toast("Bookmark updated!"); refresh();
+}
+async function vote(c, i) {
+  const r = doc(db, "confessions", c.id);
+  try {
+    await signedIn();
+    await runTransaction(db, async t => {
+      const d = await t.get(r), poll = d.data()?.poll; if (!poll) return;
+      const counts = (poll.voteCounts || []).map(Number), voted = { ...(poll.votedUsers || {}) };
+      const prev = voted[S.voter] ?? S.votes[c.id] ?? null;
+      if (prev === i) { if (counts[i] > 0) counts[i]--; delete voted[S.voter]; delete S.votes[c.id]; }
+      else { if (prev != null && counts[prev] > 0) counts[prev]--; counts[i] = (counts[i] || 0) + 1; voted[S.voter] = i; S.votes[c.id] = i; }
+      t.update(r, { poll: { question: poll.question, options: poll.options, voteCounts: counts, votedUsers: voted } });
+    });
+    store.set("cf_votes", S.votes);
+  } catch { toast("Couldn't vote. Try again."); }
+}
+const shareUrl = c => new URL("c.html?id=" + encodeURIComponent(c.id), location.href).href;
+async function share(c) {
+  const text = `Read UTAR Confession #${c.num} on WiFi Helper:`;
+  if (navigator.share) { try { await navigator.share({ text, url: shareUrl(c) }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  copy(text + "\n" + shareUrl(c), "Link copied!");
+}
+async function copy(text, msg) {
+  try { await navigator.clipboard.writeText(text); toast(msg); } catch { toast("Couldn't copy on this browser."); }
+}
+function report(c) {
+  const box = h("textarea", { class: "field", style: "min-height:90px", placeholder: "e.g. Inappropriate content, harassment, fake news...", maxlength: 500 });
+  const close = modal(h("div", { class: "dialog" }, h("div", { class: "win-bar", html: '<span class="dots"><i></i><i></i><i></i></span>' }),
+    h("div", { class: "in" }, h("h2", {}, `Report Post #${c.num}`), h("p", {}, "Please describe why you are reporting this post:"), box,
+      h("div", { class: "row2" },
+        h("button", { class: "btn ghost", onclick: () => close() }, "Cancel"),
+        h("button", { class: "btn", onclick: async () => {
+          const reason = box.value.trim(); if (!reason) { box.focus(); return; }
+          close(); toast("Report submitted. Thank you for keeping UTAR safe!");
+          try {
+            await signedIn(); const id = uuid();
+            await setDoc(doc(db, "reports", id), { id, confessionId: c.id, confessionNumber: c.num, contentPreview: c.content.slice(0, 150), reason, timestamp: Date.now() });
+            await updateDoc(doc(db, "confessions", c.id), { reportCount: increment(1) }).catch(() => {});
+          } catch {}
+        } }, "Submit Report")))), true);
+  setTimeout(() => box.focus(), 50);
+}
+function refresh() { render(); if (S.detail) S.detail.redraw(); }
+function burst(x, y) { const b = h("div", { class: "burst", style: `left:${x}px;top:${y}px`, html: I.heartOn }); document.body.append(b); setTimeout(() => b.remove(), 750); }
+function zoom(src) { const z = h("div", { class: "zoom", onclick: () => z.remove() }, h("img", { src, alt: "Confession photo" })); document.body.append(z); }
+
+/* A scrim + panel; returns a close function. Escape and tapping outside close it. */
+function modal(content, center) {
+  const scrim = h("div", { class: "scrim" + (center ? " center" : "") }, content);
+  const close = () => { scrim.remove(); document.removeEventListener("keydown", esc); document.body.style.overflow = ""; };
+  const esc = e => { if (e.key === "Escape") close(); };
+  scrim.addEventListener("click", e => { if (e.target === scrim) close(); });
+  document.addEventListener("keydown", esc); document.body.style.overflow = "hidden";
+  document.body.append(scrim); return close;
+}
+
+/* ---------- comments sheet ---------- */
+function openDetail(id) {
+  if (S.detail) S.detail.close();
+  let comments = [], stop = null;
+  const scroll = h("div", { class: "panel-scroll" });
+  const input = h("input", { placeholder: "Write an anonymous reply...", maxlength: 2000, "aria-label": "Reply" });
+  const sendBtn = h("button", { class: "send", "aria-label": "Send", html: I.send });
+  const panel = h("div", { class: "panel", role: "dialog", "aria-label": "Confession" },
+    h("div", { class: "grab" }),
+    h("div", { class: "panel-head" }, h("h2", {}, "Confession"), h("button", { class: "iconbtn", "aria-label": "Close", html: I.close, onclick: () => S.detail.close() })),
+    scroll, h("form", { class: "compose", onsubmit: e => { e.preventDefault(); reply(); } }, input, sendBtn));
+  const redraw = () => {
+    const c = (S.all || []).find(x => x.id === id); if (!c) return;
+    const keep = scroll.scrollTop;
+    scroll.replaceChildren(card(c, true), h("div", { class: "replies-title" }, `💬 Replies (${comments.length})`),
+      ...(comments.length ? comments.map(m => h("div", { class: "reply" }, h("div", { class: "who" }, "Anonymous Student", h("span", {}, ago(m.ts))), h("p", {}, m.content)))
+                          : [h("p", { class: "time", style: "padding:0 4px" }, "No replies yet. Be the first UTAR student to reply!")]));
+    scroll.scrollTop = keep;
+  };
+  async function reply() {
+    const text = input.value.trim(); if (!text) return;
+    if (rude(text)) { toast("⚠️ Comment contains inappropriate words. Please keep replies respectful!"); return; }
+    input.value = ""; sendBtn.disabled = true;
+    try {
+      await signedIn(); const cid = uuid();
+      await updateDoc(doc(db, "confessions", id), { commentsCount: increment(1) }).catch(() => {});
+      await setDoc(doc(db, "confessions", id, "comments", cid), { id: cid, confessionId: id, content: text, timestamp: Date.now() });
+      setTimeout(() => scroll.scrollTo({ top: scroll.scrollHeight, behavior: "smooth" }), 100);
+    } catch { input.value = text; toast("Couldn't send your reply. Try again."); }
+    sendBtn.disabled = false;
+  }
+  const closeModal = modal(panel);
+  S.detail = { redraw, close: () => { stop && stop(); closeModal(); S.detail = null; } };
+  stop = onSnapshot(collection(db, "confessions", id, "comments"), snap => {
+    comments = snap.docs.map(d => ({ content: d.data().content || "", ts: d.data().timestamp || Date.now() })).sort((a, b) => a.ts - b.ts);
+    redraw();
+  }, () => redraw());
+  redraw();
+}
+
+/* Opened from a shared link: confess.html?id=... */
+let linkWait = new URLSearchParams(location.search).get("id");
+if (linkWait && !/^[A-Za-z0-9_-]{1,64}$/.test(linkWait)) linkWait = null;
+function openLinked() {
+  if (!linkWait) return;
+  if (S.all.some(c => c.id === linkWait)) { openDetail(linkWait); linkWait = null; }
+}
+if (linkWait) setTimeout(() => { if (linkWait) { linkWait = null; toast("That confession isn't available any more."); } }, 10000);
+
+/* ---------- new confession ---------- */
+function openCreate() {
+  let cat = "GENERAL", photo = null, pollOn = false, busy = false;
+  const text = h("textarea", { class: "field", maxlength: 1000, placeholder: CAT[cat].hint });
+  const counter = h("div", { class: "counter" }, "0 / 1000");
+  const tiles = h("div", { class: "tiles" });
+  const preview = h("div");
+  const pollBox = h("div", { class: "pollbox", hidden: true });
+  const pollQ = h("input", { class: "field", placeholder: "Your question", maxlength: 200 });
+  const opts = h("div", { style: "display:flex;flex-direction:column;gap:8px" });
+  const file = h("input", { type: "file", accept: "image/*", hidden: true });
+  const photoBtn = h("button", { type: "button", class: "soft", html: I.photo + "<span>Add a photo</span>", onclick: () => file.click() });
+  const pollBtn = h("button", { type: "button", class: "soft", html: I.poll + "<span>Add a poll</span>", onclick: () => { pollOn = !pollOn; pollBtn.classList.toggle("on", pollOn); pollBox.hidden = !pollOn; if (pollOn) pollQ.focus(); } });
+  const postBtn = h("button", { class: "btn", type: "submit" }, "Post");
+  pollBox.append(pollQ, opts);
+
+  const drawTiles = () => tiles.replaceChildren(...POSTABLE.map(k => h("button", { type: "button", class: "tile" + (cat === k ? " on" : ""),
+    onclick: () => { cat = k; text.placeholder = CAT[k].hint; drawTiles(); } }, tileEl(k), CAT[k].name)));
+  const addOpt = () => {
+    const i = opts.children.length;
+    const inp = h("input", { class: "field", maxlength: 100, placeholder: i < 2 ? `Option ${i + 1}` : `Option ${i + 1} (optional)` });
+    inp.addEventListener("input", () => { if (inp === opts.lastElementChild && inp.value.trim() && opts.children.length < 6) addOpt(); });
+    opts.append(inp);
+  };
+  addOpt(); addOpt(); drawTiles();
+  text.addEventListener("input", () => { counter.textContent = `${text.value.length} / 1000`; counter.classList.toggle("max", text.value.length >= 1000); });
+  file.addEventListener("change", () => {
+    const f = file.files[0]; if (!f) return;
+    if (!f.type.startsWith("image/")) { toast("Please pick a photo."); return; }
+    photo = f; const url = URL.createObjectURL(f);
+    preview.replaceChildren(h("div", { class: "preview" }, h("img", { src: url, alt: "Selected photo" }),
+      h("button", { type: "button", class: "chip on", onclick: () => { photo = null; file.value = ""; preview.replaceChildren(); } }, "Remove")));
+  });
+
+  const panel = h("form", { class: "panel", role: "dialog", "aria-label": "New confession", onsubmit: async e => {
+      e.preventDefault(); if (busy) return;
+      const options = [...opts.children].map(i => i.value.trim()).filter(Boolean);
+      const poll = pollOn && pollQ.value.trim() && options.length >= 2 ? { question: pollQ.value.trim(), options, voteCounts: options.map(() => 0) } : null;
+      let content = text.value.trim();
+      if (!content && !photo && !poll) { toast("Confession content or photo attachment cannot be empty."); return; }
+      if (!content) content = photo ? "📷 [Photo Attachment]" : "📊 [Student Poll]";
+      const wait = 60000 - (Date.now() - store.get("cf_last_post", 0));
+      if (wait > 0) { toast(`⏱️ Anti-spam timer: Please wait ${Math.ceil(wait / 1000)} seconds before posting again.`); return; }
+      if (rude(content + " " + (poll ? poll.question + " " + options.join(" ") : ""))) { toast("⚠️ Post contains inappropriate or abusive words. Please keep confessions respectful!"); return; }
+      busy = true; postBtn.disabled = true; postBtn.textContent = "Posting...";
+      try {
+        await submit(content, cat, photo, poll);
+        store.set("cf_last_post", Date.now()); close();
+        toast("Confession submitted for moderation! It will appear on the feed after admin approval.");
+      } catch { toast("Failed to submit confession. Please try again."); busy = false; postBtn.disabled = false; postBtn.textContent = "Post"; }
+    } },
+    h("div", { class: "grab" }),
+    h("div", { class: "panel-head" }, h("h2", {}, "New confession"), h("button", { type: "button", class: "iconbtn", "aria-label": "Close", html: I.close, onclick: () => close() })),
+    h("div", { class: "panel-scroll" },
+      h("div", { class: "label" }, "Category"), tiles,
+      h("div", { style: "height:16px" }), text, counter,
+      h("div", { class: "row2" }, photoBtn, pollBtn), file, preview, pollBox,
+      h("p", { class: "note" }, "Anonymous. No name, student ID or email is saved."), postBtn));
+  const close = modal(panel);
+  setTimeout(() => text.focus(), 300);
+}
+
+async function shrink(file, max, quality) {
+  const bmp = await createImageBitmap(file);
+  const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * s); cv.height = Math.round(bmp.height * s);
+  cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+  return new Promise(r => cv.toBlob(r, "image/jpeg", quality));
+}
+async function submit(content, cat, photo, poll) {
+  await signedIn();
+  const last = await getDocs(query(collection(db, "confessions"), orderBy("confessionNumber", "desc"), limit(1)));
+  const next = (last.docs[0]?.data().confessionNumber || 0) + 1, id = uuid();
+  const data = { id, confessionNumber: next, content, category: cat, status: "PENDING", timestamp: Date.now(), likesCount: 0, reportCount: 0 };
+  if (photo) {
+    try {   // Same as the app: upload to Storage (JPEG, max 1600px), else a small inline photo.
+      const blob = await shrink(photo, 1600, .85), r = ref(storage, `confessions/${uuid()}.jpg`);
+      await uploadBytes(r, blob, { contentType: "image/jpeg" }); data.imageUrl = await getDownloadURL(r);
+    } catch {
+      const blob = await shrink(photo, 800, .78);
+      data.imageUrl = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(blob); });
+    }
+  }
+  if (poll) data.poll = poll;
+  await setDoc(doc(db, "confessions", id), data);
+}
+
+/* ---------- wire up ---------- */
+const q = $("#q"), clear = $("#clear");
+q.addEventListener("input", () => { S.q = q.value; clear.hidden = !q.value; render(); });
+clear.addEventListener("click", e => { e.preventDefault(); q.value = ""; S.q = ""; clear.hidden = true; render(); q.focus(); });
+$("#fab").addEventListener("click", openCreate);
+addEventListener("scroll", () => $("#fab").classList.toggle("small", scrollY > 260), { passive: true });
+setInterval(() => { if (S.all) render(); }, 60000);   // keep "5m ago" fresh
+render();
+</script>
+</body>
