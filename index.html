@@ -143,6 +143,7 @@
   @media (max-width: 420px) { .btn { width: 100%; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 </style>
+<link rel="stylesheet" href="anim.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -228,9 +229,9 @@
           <h2>UTAR Confessions</h2>
           <p>Read what UTAR students are saying, reply and post your own. Anonymous, no names shown. Same feed as the app.</p>
           <div class="chips">
+            <span><svg aria-hidden="true"><use href="#i-chat"/></svg>General</span>
             <span><svg aria-hidden="true"><use href="#i-question"/></svg>Q&amp;A</span>
             <span><svg aria-hidden="true"><use href="#i-search"/></svg>Lost &amp; Found</span>
-            <span><svg aria-hidden="true"><use href="#i-chat"/></svg>General</span>
           </div>
         </div>
         <a class="btn teal" href="confess.html">Open Confess</a>
@@ -270,5 +271,6 @@
 <footer>
   This is an independent student project. It is not made, endorsed or supported by Universiti Tunku Abdul Rahman (UTAR).
 </footer>
+<script src="anim.js" defer></script>
 </body>
 </html>
