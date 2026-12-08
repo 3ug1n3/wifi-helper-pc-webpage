@@ -37,17 +37,43 @@
   .wrap { max-width: 640px; margin: 0 auto; }
   svg.i { width: 20px; height: 20px; fill: currentColor; display: block; flex: none; }
 
-  /* Band */
-  .band { background: var(--periwinkle); padding: 0 20px 40px; }
-  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 0 6px; }
-  .back { background: var(--card); color: var(--title); border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: .9rem; text-decoration: none; }
-  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--title); }
+  :focus-visible { outline: 3px solid var(--periwinkle-deep); outline-offset: 3px; }
+  .wide { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  /* Band: same top bar as the home page */
+  .band { background: var(--periwinkle); padding-bottom: 52px; }
+  nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 700; font-size: 1.2rem; color: var(--title); text-decoration: none; }
+  .brand img { width: 36px; height: 36px; }
+  .navlinks { display: flex; gap: 8px; }
+  .navlinks a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px;
+                background: var(--card); color: var(--title); font-weight: 800; font-size: .92rem; text-decoration: none; }
+  .navlinks a.ghost { background: transparent; }
+  .hero { padding: 18px 0 0; }
+  .kicker { display: inline-flex; align-items: center; gap: 8px; background: var(--card); color: var(--title); border-radius: 999px;
+            padding: 6px 14px 6px 10px; font-weight: 800; font-size: .88rem; }
+  .kicker b { background: var(--teal); color: var(--ink); border-radius: 999px; padding: 1px 8px; font-size: .78rem; }
+  .band h1 { font-family: var(--display); color: var(--title); font-size: clamp(2.2rem, 5.5vw, 3.2rem); line-height: 1.05; font-weight: 700; margin: 16px 0 10px; }
+  .band h1 span { font-weight: 500; }
+  .lead { color: var(--title); opacity: .85; font-size: 1.05rem; max-width: 520px; margin: 0; }
+
+  /* Feed + side panel on computers */
+  .layout { display: grid; grid-template-columns: minmax(0, 640px) 300px; gap: 28px; justify-content: center; }
+  aside { position: sticky; top: 20px; align-self: start; display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+  aside .win-bar { padding: 10px 16px; }
+  aside .in { padding: 16px 18px 18px; }
+  aside h3 { font-family: var(--display); font-weight: 600; color: var(--title); font-size: 1.1rem; margin: 0 0 8px; }
+  aside ol { margin: 0; padding-left: 20px; color: var(--muted); font-size: 14px; }
+  aside li { margin-bottom: 6px; }
+  aside p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+  aside .btn { text-decoration: none; }
+  @media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 640px); } aside { display: none; } .layout.wide { padding: 0; } }
+  @media (max-width: 560px) { .navlinks a.ghost { display: none; } .lead { font-size: .98rem; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
   .dots { display: inline-flex; gap: 5px; }
   .dots i { width: 8px; height: 8px; border-radius: 50%; display: block; background: var(--dot-red); }
   .dots i:nth-child(2) { background: var(--dot-yellow); }
   .dots i:nth-child(3) { background: var(--dot-green); }
-  .band h1 { font-size: 1.75rem; font-weight: 800; color: var(--title); margin: 10px 0 8px; line-height: 1.2; }
-  .band .pill { display: inline-block; background: var(--card); color: var(--title); border-radius: 999px; padding: 6px 14px; font-weight: 700; }
 
   /* Sheet */
   .sheet { background: var(--surface); border-radius: 20px 20px 0 0; margin-top: -22px; padding: 14px 0 110px; position: relative; min-height: 70vh; }
@@ -186,18 +212,25 @@
 </head>
 <body>
 <div class="band">
-  <div class="wrap">
-    <div class="topbar">
-      <a class="back" href="./">‹ Home</a>
-      <div class="brand"><span class="dots"><i></i><i></i><i></i></span>WiFi Helper</div>
-    </div>
-    <h1>Confess</h1>
-    <span class="pill">Anonymous. No names shown.</span>
+  <div class="wide">
+    <nav>
+      <a class="brand" href="./"><img src="logo.svg" alt="">WiFi Helper</a>
+      <div class="navlinks">
+        <a class="ghost" href="./">Home</a>
+        <a href="./#download">Get the app</a>
+      </div>
+    </nav>
+    <header class="hero">
+      <span class="kicker"><b>ANON</b> No names shown</span>
+      <h1>UTAR <span>Confessions</span></h1>
+      <p class="lead">Read, like and reply. Same feed as the app.</p>
+    </header>
   </div>
 </div>
 
 <main class="sheet">
-  <div class="wrap">
+  <div class="wide layout">
+  <div>
     <label class="search">
       <svg class="i" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
       <input id="q" type="search" placeholder="Search or #1024" autocomplete="off" aria-label="Search confessions">
@@ -206,6 +239,28 @@
     <div class="chips" id="chips"></div>
     <div class="feed" id="feed"></div>
     <footer>Same feed as the WiFi Helper app. New posts appear after an admin checks them.<br>Independent student project, not run by UTAR.</footer>
+  </div>
+  <aside>
+    <div class="win">
+      <div class="win-bar"><span class="dots"><i></i><i></i><i></i></span></div>
+      <div class="in">
+        <h3>How it works</h3>
+        <ol>
+          <li>Write your confession. No name, no account.</li>
+          <li>An admin checks it.</li>
+          <li>It shows up here and in the app.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="win">
+      <div class="win-bar"><span class="dots"><i></i><i></i><i></i></span></div>
+      <div class="in">
+        <h3>Get the app</h3>
+        <p>Confess on your phone, plus auto WiFi login.</p>
+        <a class="btn" href="https://play.google.com/store/apps/details?id=com.student.wifihelper">Google Play</a>
+      </div>
+    </div>
+  </aside>
   </div>
 </main>
 
