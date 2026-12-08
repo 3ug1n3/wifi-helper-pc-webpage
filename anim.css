@@ -1,37 +1,47 @@
 /* Shared animations for every page. */
 
-/* Smooth fade between pages (Chrome, Edge, Safari 18+). */
-@view-transition { navigation: auto; }
-::view-transition-old(root) { animation: vt-out .18s ease-in both; }
-::view-transition-new(root) { animation: vt-in .32s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
-@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
+/* Page opens: slides up into place. */
+body { animation: page-in .55s cubic-bezier(.2,.8,.2,1) backwards; }
+@keyframes page-in { from { opacity: 0; transform: translateY(24px); } }
+/* Page leaves (added by anim.js when an internal link is clicked). */
+body.leaving { animation: page-out .28s ease-in both; }
+@keyframes page-out { to { opacity: 0; transform: translateY(-16px) scale(.985); } }
+
+/* Top title area: pieces drop in one after another. */
+.hero > *, .hero > div > * { animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }
+.hero > *:nth-child(2), .hero > div > *:nth-child(2) { animation-delay: .1s; }
+.hero > *:nth-child(3), .hero > div > *:nth-child(3) { animation-delay: .2s; }
+.hero > *:nth-child(4), .hero > div > *:nth-child(4) { animation-delay: .3s; }
+.hero > *:nth-child(5), .hero > div > *:nth-child(5) { animation-delay: .4s; }
+@keyframes rise { from { opacity: 0; transform: translateY(30px); } }
+/* The phone picture floats gently. */
+.phone { animation: rise .9s .25s cubic-bezier(.2,.8,.2,1) both, float 5s 1.2s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-10px); } }
 
 /* Content fades up when it scrolls into view. */
-.js .rv { opacity: 0; transform: translateY(22px); transition: opacity .6s cubic-bezier(.2,.8,.2,1), transform .6s cubic-bezier(.2,.8,.2,1); transition-delay: var(--d, 0ms); }
+.js .rv { opacity: 0; transform: translateY(40px) scale(.97); transition: opacity .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1); transition-delay: var(--d, 0ms); }
 .js .rv.in { opacity: 1; transform: none; }
 
-/* Buttons and links: lift on hover, squish on press. */
+/* Buttons and links: lift on hover, squish on press, ripple on click. */
 a, button { -webkit-tap-highlight-color: transparent; }
-.navlinks a, .btn, .dl, .store, .chip, .soft, .fab, .send, a.btn, .back, .cta a, .banner a {
-  transition: transform .18s cubic-bezier(.3,1.5,.6,1), box-shadow .2s, background-color .2s, filter .2s;
-}
+a, button, .win { transition: transform .2s cubic-bezier(.3,1.6,.5,1), box-shadow .25s, filter .2s, background-color .2s; }
 @media (hover: hover) {
-  .navlinks a:hover, .btn:hover, .dl:hover, .store:hover, .fab:hover, a.btn:hover, .cta a:hover, .banner a:hover {
-    transform: translateY(-2px); box-shadow: 0 8px 20px rgba(31,58,53,.18);
+  .navlinks a:hover, .btn:hover, .fab:hover, .chip:hover, .soft:hover,
+  .hero a:hover, .cta a:hover, .banner a:hover, section a[href]:hover {
+    transform: translateY(-3px); box-shadow: 0 10px 24px rgba(31,58,53,.22); filter: brightness(1.05);
   }
-  .win { transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }
-  .feat .win:hover, .steps .win:hover, aside .win:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(31,58,53,.14); }
+  main .win:hover, aside .win:hover { transform: translateY(-6px); box-shadow: 0 16px 34px rgba(31,58,53,.16); }
+  .feed .win:hover { transform: translateY(-3px); }
 }
-a:active, button:active, .btn:active { transform: scale(.95) !important; transition-duration: .08s; }
+a:active, button:active { transform: scale(.93) !important; transition-duration: .06s; }
+.ripple { position: absolute; border-radius: 50%; pointer-events: none; background: currentColor; opacity: .25;
+          transform: scale(0); animation: ripple .6s ease-out forwards; }
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
 
 /* New posts in the Confess feed slide in. */
-.feed > .win { animation: post-in .45s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes post-in { from { opacity: 0; transform: translateY(14px); } }
+.feed > .win { animation: rise .5s cubic-bezier(.2,.8,.2,1) both; }
 
 @media (prefers-reduced-motion: reduce) {
-  @view-transition { navigation: none; }
-  .js .rv { opacity: 1; transform: none; transition: none; }
-  .feed > .win { animation: none; }
-  *, *::before, *::after { transition: none !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js .rv { opacity: 1; transform: none; }
 }
