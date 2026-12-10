@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Confess · U不停歇 WiFi Helper</title>
-<meta name="description" content="UTAR Confessions: read, reply and post anonymously. Same feed as the WiFi Helper app.">
+<title>Confess · UTAKrehat</title>
+<meta name="description" content="UTAR Confessions: read, reply and post anonymously. Same feed as the UTAKrehat app.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="alternate icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -215,7 +215,7 @@
 <div class="band">
   <div class="wide">
     <nav>
-      <a class="brand" href="./"><img src="logo.svg" alt="">WiFi Helper</a>
+      <a class="brand" href="./"><img src="logo.svg" alt="">UTAKrehat</a>
       <div class="navlinks">
         <a class="ghost" href="./">Home</a>
         <a href="./#download">Get the app</a>
@@ -239,7 +239,7 @@
     </label>
     <div class="chips" id="chips"></div>
     <div class="feed" id="feed"></div>
-    <footer>Same feed as the WiFi Helper app. New posts appear after an admin checks them.<br>Independent student project, not run by UTAR.</footer>
+    <footer>Same feed as the UTAKrehat app. New posts appear after an admin checks them.<br>Independent student project, not run by UTAR.</footer>
   </div>
   <aside>
     <div class="win">
@@ -512,7 +512,7 @@ async function vote(c, i) {
 }
 const shareUrl = c => new URL("c.html?id=" + encodeURIComponent(c.id), location.href).href;
 async function share(c) {
-  const text = `Read UTAR Confession #${c.num} on WiFi Helper:`;
+  const text = `Read UTAR Confession #${c.num} on UTAKrehat:`;
   if (navigator.share) { try { await navigator.share({ text, url: shareUrl(c) }); return; } catch (e) { if (e.name === "AbortError") return; } }
   copy(text + "\n" + shareUrl(c), "Link copied!");
 }
